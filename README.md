@@ -171,7 +171,18 @@ ros2 run ros_gz_sim create \
 
 ## 仿真演示视频
 
-视频作为 GitHub Release 附件提交（超过 GitHub 单文件 100 MB 限制，未放入 Git 树）：
+视频作为 GitHub Release 附件提交（未放入 Git 树，避免大文件限制）。
+
+### A2–A4 基础题视频
+
+- Release 页面：https://github.com/Wang-AI-del/Robot/releases/tag/v1.1
+- A2 底盘控制（teleop、轮组关节状态）：https://github.com/Wang-AI-del/Robot/releases/download/v1.1/a2_control.mp4
+- A2 里程计补充：https://github.com/Wang-AI-del/Robot/releases/download/v1.1/a2_odom.mp4
+- A3 机械臂（approach / lift）：https://github.com/Wang-AI-del/Robot/releases/download/v1.1/a3_arm.mp4
+- A4 吸取流程（状态机 / 密封反馈 / LIFT）：https://github.com/Wang-AI-del/Robot/releases/download/v1.1/a4_pickup.mp4
+- A4 最终悬空保持补充：https://github.com/Wang-AI-del/Robot/releases/download/v1.1/a4_held.mp4
+
+### B3 Go2 视频
 
 - Release 页面：https://github.com/Wang-AI-del/Robot/releases/tag/v1.0
 - 带载视频：https://github.com/Wang-AI-del/Robot/releases/download/v1.0/go2_loaded_demo.mp4
