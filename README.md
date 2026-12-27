@@ -169,6 +169,14 @@ ros2 run ros_gz_sim create \
 
 ---
 
+## 仿真演示视频
+
+视频作为 GitHub Release 附件提交（超过 GitHub 单文件 100 MB 限制，未放入 Git 树）：
+
+- Release 页面：https://github.com/Wang-AI-del/Robot/releases/tag/v1.0
+- 带载视频：https://github.com/Wang-AI-del/Robot/releases/download/v1.0/go2_loaded_demo.mp4
+- 空载视频：https://github.com/Wang-AI-del/Robot/releases/download/v1.0/go2_empty_demo.mp4
+
 ## 资源与第三方代码
 
 - A 公共考核：考核方发放的 `training_ws`、机器人/场地/物资块资源；
