@@ -1,11 +1,11 @@
 # training_control
 
-`training_control` 负责把 `training_ws` 的机器人模型接入 `ros2_control`，加载底盘控制器，并提供启动入口。A3 会在这里继续加入机械臂控制器。
+`training_control` 负责把 `training_ws` 的机器人模型接入 `ros2_control`，包含 A2 底盘控制、A3 机械臂轨迹控制和 A4 吸盘吸取状态机，并提供启动入口。
 
 ## 构建
 
 ```bash
-cd ~/ros2_ws
+cd training_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 source install/local_setup.bash

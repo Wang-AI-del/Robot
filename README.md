@@ -63,6 +63,7 @@ A1–A4 的更详细说明见：
 
 ### A 部分实现内容
 
+- A1：`training_control` 功能包、`ros2_control` wrapper xacro、控制配置和启动入口；
 - A2：四轮差速 `diff_drive_controller`，使用 `TwistStamped`，提供轮组状态与里程计；
 - A3：机械臂关节轨迹控制；
 - A4：吸盘吸取物资块状态机：`APPROACH → PICK → SUCTION_ON → WAIT_SEALED → LIFT`；
@@ -166,6 +167,108 @@ ros2 run ros_gz_sim create \
 - FreeStand 单轴测试稳定：height +3.2 cm、pitch +4.72°、roll -5.90°、yaw -6.61°。
 
 更多设计、测试和调试记录见 `go2_ws/docs/`。
+
+---
+
+## 演示步骤
+
+> A 公共考核和 B3 Go2 是独立工作空间，分别构建、分别启动，不要同时运行两套仿真。
+
+### A2：底盘控制
+
+1. 按上面的命令构建 `training_ws`，启动：
+
+```bash
+ros2 launch training_control control.launch.py gui:=true
+```
+
+2. 另开终端，运行上面的官方 `teleop_twist_keyboard` 命令。
+3. 按键演示：
+   - `i` 多次：前进；
+   - `,` 多次：后退；
+   - `j` / `l`：左转 / 右转；
+   - `k`：停车。
+4. 另开终端查看轮组关节状态和里程计：
+
+```bash
+ros2 topic echo /joint_states --once
+ros2 topic echo /diff_drive_controller/odom --once
+```
+
+5. 停止发布速度指令，等待超过 `cmd_vel_timeout = 0.5 s`，确认 `/diff_drive_controller/odom` 的 twist 归零。
+
+### A3：机械臂轨迹
+
+在 `control.launch.py` 运行的情况下，另开终端发送接近和抬升轨迹：
+
+```bash
+ros2 action send_goal /arm_controller/follow_joint_trajectory \
+  control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [arm_1_joint, arm_2_joint, arm_3_joint, arm_4_joint], points: [{positions: [0.0, 0.626, -0.714, 1.659], time_from_start: {sec: 2, nanosec: 0}}]}}"
+
+ros2 action send_goal /arm_controller/follow_joint_trajectory \
+  control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [arm_1_joint, arm_2_joint, arm_3_joint, arm_4_joint], points: [{positions: [0.0, 0.684, -0.982, 1.869], time_from_start: {sec: 2, nanosec: 0}}]}}"
+```
+
+确认两个 action 都返回 `SUCCEEDED`，并查看 `/joint_states` 中的四个臂关节。
+
+### A4：吸盘吸取
+
+停掉 A2/A3 的 `control.launch.py`，启动固定抓取工位和自写 `pickup_node`：
+
+```bash
+ros2 launch training_control pickup.launch.py gui:=true
+```
+
+观察日志：
+
+```text
+state -> APPROACH
+state -> PICK
+state -> SUCTION_ON
+state -> WAIT_SEALED
+suction sealed: true
+state -> LIFT
+state -> DONE
+pickup sequence complete
+```
+
+同时观察 Gazebo 中物资块被吸住并离开地面。`/suction/set` 的服务返回只表示开关请求已收到，吸附状态以 `/suction/sealed` 为准。
+
+### B3.1：Go2 站立、前进、转向、停止
+
+按上面的 B3 命令构建并启动 Go2，另开终端运行 `keyboard_input`：
+
+```text
+2 → FixedDown
+2 → FixedStand
+4 → Trotting
+```
+
+然后按 `W/S` 前进/后退、`A/D` 左右、`J/L` 转向、`Space` 清零。另开终端查看关节和 IMU：
+
+```bash
+ros2 topic echo /joint_states --once
+ros2 topic echo /imu_sensor_broadcaster/imu --once
+```
+
+### B3.2：Go2 带载移动与释放
+
+使用带载启动参数（或先按上文创建 `target_area`）：
+
+```bash
+ros2 launch b3_bringup go2_headless.launch.py \
+  gui:=false payload:=true cargo:=true
+```
+
+进入 Trot 后低速移动到目标区域，先停稳，再释放：
+
+```bash
+ros2 topic pub --once /cargo/detach std_msgs/msg/Empty "{}"
+```
+
+观察 cargo 掉落，机器人保持站立。
 
 ---
 
