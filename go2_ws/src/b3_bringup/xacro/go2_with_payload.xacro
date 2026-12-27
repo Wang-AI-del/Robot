@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<robot name="go2_payload" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Reuse the tested B3.1 Go2 model unchanged, then add the low rear cargo rack. -->
+  <xacro:include filename="$(find go2_description)/xacro/robot.xacro"/>
+
+  <link name="payload_tray">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <box size="0.10 0.08 0.012"/>
+      </geometry>
+      <material name="tray_dark">
+        <color rgba="0.15 0.15 0.15 1.0"/>
+      </material>
+    </visual>
+    <!-- Visual-only rear rack frame; no bottom plate and no collision, so cargo can drop. -->
+    <visual name="rack_left">
+      <origin rpy="0 0 0" xyz="-0.05 0.045 -0.035"/>
+      <geometry><box size="0.14 0.008 0.09"/></geometry>
+      <material name="rack_dark"><color rgba="0.12 0.12 0.12 1.0"/></material>
+    </visual>
+    <visual name="rack_right">
+      <origin rpy="0 0 0" xyz="-0.05 -0.045 -0.035"/>
+      <geometry><box size="0.14 0.008 0.09"/></geometry>
+      <material name="rack_dark"><color rgba="0.12 0.12 0.12 1.0"/></material>
+    </visual>
+    <visual name="rack_rear">
+      <origin rpy="0 0 0" xyz="-0.11 0 -0.035"/>
+      <geometry><box size="0.008 0.10 0.09"/></geometry>
+      <material name="rack_dark"><color rgba="0.12 0.12 0.12 1.0"/></material>
+    </visual>
+    <visual name="rack_front">
+      <origin rpy="0 0 0" xyz="0.005 0 -0.035"/>
+      <geometry><box size="0.008 0.10 0.09"/></geometry>
+      <material name="rack_dark"><color rgba="0.12 0.12 0.12 1.0"/></material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <box size="0.10 0.08 0.012"/>
+      </geometry>
+      <surface>
+        <friction>
+          <ode>
+            <mu>0.6</mu>
+            <mu2>0.6</mu2>
+          </ode>
+        </friction>
+      </surface>
+    </collision>
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.12"/>
+      <inertia ixx="0.000101" ixy="0" ixz="0" iyy="0.000485" iyz="0" izz="0.000584"/>
+    </inertial>
+  </link>
+
+  <joint name="payload_tray_joint" type="fixed">
+    <parent link="trunk"/>
+    <child link="payload_tray"/>
+    <origin rpy="0 0 0" xyz="-0.23 0 0.085"/>
+  </joint>
+  <gazebo reference="payload_tray_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <!-- Attach the separate cargo model to the tray at startup, release on /cargo/detach. -->
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>payload_tray</parent_link>
+      <child_model>cargo</child_model>
+      <child_link>body</child_link>
+      <detach_topic>/cargo/detach</detach_topic>
+      <attach_topic>/cargo/attach</attach_topic>
+      <output_topic>/cargo/state</output_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+
+</robot>

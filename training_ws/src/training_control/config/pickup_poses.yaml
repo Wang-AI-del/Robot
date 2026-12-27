@@ -1,0 +1,20 @@
+pickup_node:
+  ros__parameters:
+    arm_action: "/arm_controller/follow_joint_trajectory"
+    suction_service: "/suction/set"
+    sealed_topic: "/suction/sealed"
+
+    joint_names: ["arm_1_joint", "arm_2_joint", "arm_3_joint", "arm_4_joint"]
+
+    # FK for spawn:=pickup, block center is 0.445 m ahead; +X of suction_tip points down.
+    # approach: tip at z=0.30 m, 9.9 cm above the block top (~0.201 m)
+    approach_joints: [0.0, 0.626, -0.714, 1.659]
+    # pick: tip at z=0.206 m, 5 mm gap above the block top
+    pick_joints: [0.0, 0.830, -0.306, 1.046]
+    # lift: tip at z=0.32 m, block bottom about 2 cm above floor
+    lift_joints: [0.0, 0.684, -0.982, 1.869]
+
+    trajectory_time: 2.0
+    action_timeout: 10.0
+    seal_timeout: 3.0
+    release_at_end: false

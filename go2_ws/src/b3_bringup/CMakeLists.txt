@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.8)
+project(b3_bringup)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY launch xacro models DESTINATION share/${PROJECT_NAME})
+ament_package()

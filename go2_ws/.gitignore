@@ -1,0 +1,18 @@
+# colcon artifacts
+build/
+install/
+log/
+
+# recorded bags / media (keep separately from source repo)
+/go2_*/
+*.mcap
+*.db3
+*.bag
+*.mp4
+
+# editor/IDE
+.vscode/
+.idea/
+
+# temporary FreeStand/SwingTest test driver data
+freestand_swingtest_data/
